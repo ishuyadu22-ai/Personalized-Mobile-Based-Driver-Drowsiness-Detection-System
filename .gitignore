@@ -3,4 +3,38 @@ __pycache__/
 .DS_Store
 *.pyc
 data/
+# Python environment
+.venv/
+__pycache__/
+*.pyc
 
+# System files
+.DS_Store
+
+# Datasets and collected samples
+data/
+eye_samples/
+nthu_eye_samples/
+
+# Debug images and outputs
+mobile_debug/
+runs/
+*.jpg
+*.jpeg
+*.png
+
+# Backup and temporary files
+*_backup.py
+*_before_keyfix.py
+*.save
+check_*.py
+test_*.py
+show_wrong_predictions.py
+threshold_analysis.py
+
+# Large model files (upload only required model)
+models/augmented_drowsiness_final.keras
+models/best_drowsiness_model.keras
+models/drowsiness_model.keras
+yolo11n.pt
+=

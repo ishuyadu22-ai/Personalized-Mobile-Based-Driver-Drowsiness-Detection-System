@@ -16,7 +16,7 @@
             margin: 0;
             padding: 20px;
             font-family: Arial, sans-serif;
-            background: #101827;
+
             color: #f8fafc;
         }
 
@@ -160,9 +160,13 @@
         let detectionTimer = null;
         let isChecking = false;
         const alertBox = document.getElementById("alertBox");
-        function playAlertSound() {
+        async function playAlertSound() {
             if (!alertSound) {
-                alertSound = new AudioContext();
+                alertSound = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            if (alertSound.state === "suspended") {
+                await alertSound.resume();
             }
 
             const oscillator = alertSound.createOscillator();
@@ -171,12 +175,14 @@
             oscillator.connect(gain);
             gain.connect(alertSound.destination);
 
+            oscillator.type = "sine";
             oscillator.frequency.value = 1000;
             gain.gain.value = 0.2;
 
             oscillator.start();
-            oscillator.stop(alertSound.currentTime + 0.5);
+            oscillator.stop(alertSound.currentTime + 0.8);
         }
+
 
         let drowsyCount = 0;
         let alertSound = null;
@@ -224,14 +230,15 @@
                     alertBox.style.display = "none";
                 }
 
-                if (drowsyCount >= 5) {
+                if (drowsyCount >= 3) {
                     alertBox.style.display = "block";
 
-                    if (drowsyCount === 5) {
+                    if (drowsyCount === 3) {
                         playAlertSound();
                     }
                 }
 
+                console.log("Consecutive DROWSY:", drowsyCount);
 
 
                 statusTitle.textContent = result.status || "Unknown";
@@ -272,11 +279,11 @@
                     clearInterval(detectionTimer);
                 }
 
-                detectionTimer = setInterval(checkDrowsiness, 1500);
+                detectionTimer = setInterval(checkDrowsiness, 700);
             } catch (error) {
                 statusTitle.textContent = "Camera Unavailable";
                 statusMessage.textContent =
-                    "Allow camera permission and try again.";
+                    "Allow camera permission and try again."
                 console.error(error);
             }
         });
